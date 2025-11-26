@@ -1,0 +1,46 @@
+CREATE TABLE IF NOT EXISTS routes (
+  id SERIAL PRIMARY KEY,
+  route_id TEXT NOT NULL,
+  ship_id TEXT NOT NULL,
+  vessel_type TEXT NOT NULL,
+  fuel_type TEXT NOT NULL,
+  year INTEGER NOT NULL,
+  ghg_intensity DOUBLE PRECISION NOT NULL,
+  fuel_consumption_t DOUBLE PRECISION NOT NULL,
+  distance_km DOUBLE PRECISION NOT NULL,
+  total_emissions_t DOUBLE PRECISION NOT NULL,
+  is_baseline BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS ship_compliance (
+  id SERIAL PRIMARY KEY,
+  ship_id TEXT NOT NULL,
+  year INTEGER NOT NULL,
+  cb_gco2eq DOUBLE PRECISION NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (ship_id, year)
+);
+
+CREATE TABLE IF NOT EXISTS bank_entries (
+  id SERIAL PRIMARY KEY,
+  ship_id TEXT NOT NULL,
+  year INTEGER NOT NULL,
+  amount_gco2eq DOUBLE PRECISION NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS pools (
+  id SERIAL PRIMARY KEY,
+  year INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS pool_members (
+  id SERIAL PRIMARY KEY,
+  pool_id INTEGER NOT NULL REFERENCES pools (id) ON DELETE CASCADE,
+  ship_id TEXT NOT NULL,
+  cb_before DOUBLE PRECISION NOT NULL,
+  cb_after DOUBLE PRECISION NOT NULL
+);
+
+
